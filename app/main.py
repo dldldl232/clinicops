@@ -1,18 +1,17 @@
-"""ClinicOps FastAPI skeleton (Milestone 1)."""
+"""ClinicOps FastAPI application (Milestone 2 ticket workflow)."""
 
 from __future__ import annotations
 
-from typing import Annotated, Optional
-
-from fastapi import Depends, FastAPI, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from sqlmodel import Session, select
+from sqlmodel import select
 
 from app import __version__
-from app.auth import create_access_token, decode_access_token, verify_password
-from app.db import get_session
+from app.auth import create_access_token, verify_password
+from app.deps import CurrentUser, SessionDep, role_value
 from app.models import User
+from app.tickets.router import router as tickets_router
 
 app = FastAPI(
     title="ClinicOps API",
@@ -23,7 +22,20 @@ app = FastAPI(
     version=__version__,
 )
 
-bearer_scheme = HTTPBearer(auto_error=False)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(tickets_router)
 
 
 class HealthResponse(BaseModel):
@@ -42,9 +54,12 @@ class LoginResponse(BaseModel):
     token_type: str = "bearer"
     username: str
     role: str
+    user_id: int
+    display_name: str
 
 
 class MeResponse(BaseModel):
+    id: int
     username: str
     display_name: str
     role: str
@@ -57,60 +72,32 @@ def health() -> HealthResponse:
 
 
 @app.post("/auth/login", response_model=LoginResponse)
-def login(
-    body: LoginRequest,
-    session: Annotated[Session, Depends(get_session)],
-) -> LoginResponse:
+def login(body: LoginRequest, session: SessionDep) -> LoginResponse:
     user = session.exec(select(User).where(User.username == body.username)).first()
     if user is None or not user.active or not verify_password(body.password, user.password_hash):
-        # Do not log passwords or distinguish missing vs wrong password in detail.
+        from fastapi import HTTPException, status
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials",
         )
-    role_value = user.role.value if hasattr(user.role, "value") else str(user.role)
-    token = create_access_token(subject=user.username, role=role_value)
+    role = role_value(user)
+    token = create_access_token(subject=user.username, role=role)
     return LoginResponse(
         access_token=token,
         username=user.username,
-        role=role_value,
+        role=role,
+        user_id=user.id or 0,
+        display_name=user.display_name,
     )
 
 
-def _current_user(
-    session: Annotated[Session, Depends(get_session)],
-    credentials: Annotated[
-        Optional[HTTPAuthorizationCredentials],
-        Depends(bearer_scheme),
-    ],
-) -> User:
-    if credentials is None or credentials.scheme.lower() != "bearer":
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing bearer token",
-        )
-    try:
-        claims = decode_access_token(credentials.credentials)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token",
-        ) from exc
-    user = session.exec(select(User).where(User.username == claims.sub)).first()
-    if user is None or not user.active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User inactive or not found",
-        )
-    return user
-
-
 @app.get("/auth/me", response_model=MeResponse)
-def me(user: Annotated[User, Depends(_current_user)]) -> MeResponse:
-    role_value = user.role.value if hasattr(user.role, "value") else str(user.role)
+def me(user: CurrentUser) -> MeResponse:
     return MeResponse(
+        id=user.id or 0,
         username=user.username,
         display_name=user.display_name,
-        role=role_value,
+        role=role_value(user),
         active=user.active,
     )

@@ -102,7 +102,7 @@ Enforcement is in the API (Milestone 2+), not only the UI. Changing a URL or tic
 - Schema changes go through Alembic migrations.
 - Auth uses standard-library JWT primitives (HS256 via hmac/hashlib/base64); no custom crypto inventions.
 
-## 9. Milestone 1 acceptance (this PR)
+## 9. Milestone 1 acceptance
 
 - [x] `docs/requirements.md` and `docs/schema.md` present
 - [x] SQLModel models for all seven tables with FKs and constraints
@@ -112,7 +112,15 @@ Enforcement is in the API (Milestone 2+), not only the UI. Changing a URL or tic
 - [x] FastAPI skeleton starts with `/health`
 - [x] README states fictional portal + synthetic data
 
-## 10. Deferred to later milestones
+## 10. Milestone 2 acceptance
 
-- Full ticket/change/report REST APIs and React UI (M2–M3)
-- CSV import validation, SQL report endpoints, backup/restore, support runbook (M3–M4)
+- [x] Ticket APIs: create/list/get, events, transitions with invalid-transition rejection
+- [x] Assignment, priority, troubleshooting/resolution notes, local escalation records
+- [x] Server-side RBAC (requester own tickets only, including by URL)
+- [x] React + TypeScript UI for requester submit/follow and IT staff assign/note/resolve
+- [x] pytest covering normal, invalid, and unauthorized paths
+
+## 11. Deferred to later milestones
+
+- CSV import validation, change approvals, SQL reports (M3)
+- Backup/restore, support runbook, demo polish (M4)

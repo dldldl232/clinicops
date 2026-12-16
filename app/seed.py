@@ -383,7 +383,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     with Session(engine) as session:
+        was_seeded = _already_seeded(session)
         counts = seed(session, force=args.force)
+    # Skipped reseed on a non-empty DB is success (counts may exceed design targets
+    # after API tests create extra tickets). Fresh/forced seed must match targets.
+    if was_seeded and not args.force:
+        return 0
     ok = (
         counts["roles"] == 3
         and counts["users"] == TARGET_USERS
