@@ -3,14 +3,12 @@
 Fictional university dental school **IT support portal** for resume evidence (Job 15056).  
 Synthetic users, devices, and tickets only. **Not** a clinical system. No HIPAA claims, no axiUm / 3Shape / Pyxis integration, no patient data.
 
-Milestone 1 delivers requirements, schema, Alembic migration, deterministic seed, Docker Compose, and a FastAPI skeleton with health + auth scaffolding. Ticket workflow APIs and React UI arrive in Milestone 2.
-
 ## Stack
 
-- Python 3.12, FastAPI, SQLModel
-- PostgreSQL 16, Alembic
-- Docker Compose
-- JWT auth scaffolding via standard-library HMAC-SHA256 (no custom crypto)
+- Backend: Python 3.12, FastAPI, SQLModel, Alembic, PostgreSQL 16
+- Frontend: React + TypeScript (Vite)
+- Auth: standard-library JWT HS256 (hmac/hashlib/base64)
+- Packaging: Docker Compose
 
 ## Quick start
 
@@ -21,73 +19,64 @@ cp .env.example .env
 docker compose up --build
 ```
 
-On first start the API container:
+Services:
 
-1. Waits for PostgreSQL
-2. Runs `alembic upgrade head`
-3. Seeds synthetic data (`python -m app.seed`)
-4. Serves the API on [http://localhost:8000](http://localhost:8000)
+| Service | URL |
+|---------|-----|
+| Web UI | http://localhost:5173 |
+| API | http://localhost:8000 |
+| OpenAPI | http://localhost:8000/docs |
+| Postgres | localhost:5432 |
 
-Health check:
+On API start: wait for DB → `alembic upgrade head` → seed synthetic data.
 
-```bash
-curl -s http://localhost:8000/health
-```
+### Seed accounts (synthetic)
 
-Interactive docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+Password for all seed users: `ClinicOps-Seed-Only-1`
 
-### Manual migrate / seed (inside API container)
+| Username | Role |
+|----------|------|
+| `req.alex` | requester |
+| `it.jordan` | it_staff |
+| `admin.sam` | administrator |
+
+Design targets: **3 roles / 12 users / 25 assets / 100 tickets**.
+
+### Manual migrate / seed
 
 ```bash
 docker compose exec api alembic upgrade head
 docker compose exec api python -m app.seed
-# destructive reseed:
-docker compose exec api python -m app.seed --force
+docker compose exec api python -m app.seed --force   # destructive reseed
 ```
 
-### Local (without Compose API)
-
-Requires a reachable Postgres matching `DATABASE_URL` in `.env`:
+### Tests (recorded against Compose API + Postgres)
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-alembic upgrade head
-python -m app.seed
-uvicorn app.main:app --reload
+docker compose exec -e PYTHONPATH=/app api pytest -q /app/tests
 ```
 
-## Seed design targets
+## UI how-to (Milestone 2)
 
-| Entity | Count |
-|--------|------:|
-| Roles | 3 (`requester`, `it_staff`, `administrator`) |
-| Users | 12 |
-| Assets | 25 |
-| Tickets | 100 |
+1. Open http://localhost:5173 and sign in as `req.alex`.
+2. **New ticket** — pick application/asset, submit.
+3. Sign out; sign in as `it.jordan`.
+4. Open the ticket → assign/priority → transition Open → In Progress → Resolved → Closed.
+5. Add troubleshooting notes, local escalation, and resolution notes.
+6. As `req.blake`, opening another requester’s ticket URL is denied by the API (403).
 
-All seed users share the synthetic password `ClinicOps-Seed-Only-1` (documented for local demo only). Example usernames: `req.alex`, `it.jordan`, `admin.sam`.
+## Milestone status
 
-Login scaffolding:
+1. **Done** — requirements, schema, migration, seed, Compose skeleton  
+2. **This branch** — ticket APIs, RBAC, React UI, pytest  
+3. Inventory CSV import, change approvals, SQL reports  
+4. Reliability, runbooks, demo  
 
-```bash
-curl -s -X POST http://localhost:8000/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"username":"admin.sam","password":"ClinicOps-Seed-Only-1"}'
-```
+## Docs
 
-## Documentation
-
-- [docs/requirements.md](docs/requirements.md) — scope, stories, permission matrix, acceptance
-- [docs/schema.md](docs/schema.md) — ER, constraints, enums, migration notes
-
-## Milestone map
-
-1. **This PR** — requirements + schema + seed + Compose skeleton
-2. Ticket APIs + React UI
-3. Inventory import, change workflow, SQL reports
-4. Reliability, runbooks, demo
+- [docs/requirements.md](docs/requirements.md)
+- [docs/schema.md](docs/schema.md)
+- [docs/api.md](docs/api.md)
 
 ## Out of scope
 
