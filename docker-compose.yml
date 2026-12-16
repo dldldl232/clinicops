@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: clinicops
+      POSTGRES_USER: clinicops
+      POSTGRES_PASSWORD: clinicops
+    ports:
+      - "5432:5432"
+    volumes:
+      - clinicops_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinicops -d clinicops"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://clinicops:clinicops@db:5432/clinicops
+      JWT_SECRET: clinicops-dev-jwt-secret-not-for-production
+      JWT_ISSUER: clinicops-local
+      JWT_TTL_SECONDS: "3600"
+      APP_ENV: development
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["./scripts/entrypoint.sh"]
+
+volumes:
+  clinicops_pgdata:
