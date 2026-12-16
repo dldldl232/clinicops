@@ -67,6 +67,7 @@ def list_assets(
             location=a.location,
             status=a.status.value if hasattr(a.status, "value") else str(a.status),
             application_id=a.application_id,
+            notes=getattr(a, "notes", None),
         )
         for a in assets
     ]

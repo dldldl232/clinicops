@@ -68,9 +68,16 @@ docker compose exec -e PYTHONPATH=/app api pytest -q /app/tests
 ## Milestone status
 
 1. **Done** — requirements, schema, migration, seed, Compose skeleton  
-2. **This branch** — ticket APIs, RBAC, React UI, pytest  
-3. Inventory CSV import, change approvals, SQL reports  
+2. **Done** — ticket APIs, RBAC, React UI, pytest  
+3. **This branch** — CSV import, change workflow, SQL reports, migration `002_m3_ops`  
 4. Reliability, runbooks, demo  
+
+### Milestone 3 highlights
+
+- `POST /assets/import` — all-or-nothing CSV with row-level errors
+- Change requests: propose → approve → apply → verify (admin approve/apply/verify)
+- Reports under `/reports/*` (staff/admin); SQL in `app/reports/queries.py`
+- Export escapes spreadsheet formula prefixes (`=`, `+`, `-`, `@`, …)  
 
 ## Docs
 

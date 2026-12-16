@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import CheckConstraint, Column, DateTime, ForeignKey, Integer, String, text
+from sqlalchemy import CheckConstraint, Column, DateTime, ForeignKey, Integer, String, Text, text
 from sqlmodel import Field, SQLModel
 
 from app.models.enums import AssetCategory, AssetStatus
@@ -39,6 +39,7 @@ class Asset(SQLModel, table=True):
         ),
     )
     status: AssetStatus = Field(sa_column=Column(String(32), nullable=False))
+    notes: Optional[str] = Field(default=None, sa_column=Column(Text, nullable=True))
     created_at: datetime = Field(
         default_factory=utcnow,
         sa_column=Column(

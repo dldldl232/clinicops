@@ -42,6 +42,14 @@ class ChangeRequest(SQLModel, table=True):
         default=None,
         sa_column=Column(Text, nullable=True),
     )
+    applied_at: Optional[datetime] = Field(
+        default=None,
+        sa_column=Column(DateTime(timezone=True), nullable=True),
+    )
+    verified_at: Optional[datetime] = Field(
+        default=None,
+        sa_column=Column(DateTime(timezone=True), nullable=True),
+    )
     created_at: datetime = Field(
         default_factory=utcnow,
         sa_column=Column(

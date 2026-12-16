@@ -120,7 +120,14 @@ Enforcement is in the API (Milestone 2+), not only the UI. Changing a URL or tic
 - [x] React + TypeScript UI for requester submit/follow and IT staff assign/note/resolve
 - [x] pytest covering normal, invalid, and unauthorized paths
 
-## 11. Deferred to later milestones
+## 11. Milestone 3 acceptance
 
-- CSV import validation, change approvals, SQL reports (M3)
-- Backup/restore, support runbook, demo polish (M4)
+- [x] CSV inventory import with row-level errors; no corruption on partial failure
+- [x] Change workflow proposed → approved → applied → verified (+ rollback note); admin-only approve; audit before/after
+- [x] SQL reports: aging, resolution times (reopen handling), repeated incidents, awaiting review/approval, CSV export escaping
+- [x] Alembic migration `002_m3_ops` preserves existing rows
+- [x] pytest for import, unauthorized changes, report fixtures
+
+## 12. Deferred to later milestones
+
+- Backup/restore, support runbook, demo polish, documented bug+regression (M4)

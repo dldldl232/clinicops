@@ -95,3 +95,42 @@ Resolution:
 
 - Requesters: create/list/view **own** tickets only; cannot transition or add staff events.
 - IT staff / administrator: view all; assign; notes; escalation; resolution; transitions.
+
+## Inventory import (Milestone 3)
+
+### `POST /assets/import` (IT staff / admin)
+
+Multipart file field `file` (UTF-8 CSV).
+
+Required columns: `asset_tag`, `category`, `location`, `status`  
+Optional: `application_id`, `notes`
+
+Categories: `workstation`, `scanner`, `mixed_reality_headset`  
+Statuses: `active`, `awaiting_review`, `retired`
+
+**All-or-nothing:** any invalid/duplicate row → HTTP 400 with `row_errors[]`; existing inventory unchanged.
+
+## Change requests (Milestone 3)
+
+| Method | Path | Who |
+|--------|------|-----|
+| GET | `/change-requests` | staff / admin |
+| POST | `/change-requests` | staff / admin (propose) |
+| POST | `/change-requests/{id}/approve` | **admin only** |
+| POST | `/change-requests/{id}/apply` | **admin only** (writes application fields) |
+| POST | `/change-requests/{id}/verify` | **admin only** (requires `rollback_note`) |
+
+Lifecycle: `proposed → approved → applied → verified`. Audit events include before/after.
+
+## Reports (Milestone 3, staff / admin)
+
+| Method | Path | SQL module |
+|--------|------|------------|
+| GET | `/reports/ticket-aging` | `app/reports/queries.py` `TICKET_AGING_SQL` |
+| GET | `/reports/resolution-times` | `RESOLUTION_TIMES_SQL` |
+| GET | `/reports/repeated-incidents` | `REPEATED_INCIDENTS_SQL` |
+| GET | `/reports/inventory-awaiting-review` | `INVENTORY_AWAITING_REVIEW_SQL` |
+| GET | `/reports/changes-awaiting-approval` | `CHANGES_AWAITING_APPROVAL_SQL` |
+| GET | `/reports/export` | `EXPORT_TICKETS_SQL` + formula-prefix escaping |
+
+Requesters receive **403** on all `/reports/*` routes.

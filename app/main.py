@@ -1,4 +1,4 @@
-"""ClinicOps FastAPI application (Milestone 2 ticket workflow)."""
+"""ClinicOps FastAPI application (Milestone 3 data and operations)."""
 
 from __future__ import annotations
 
@@ -9,8 +9,11 @@ from sqlmodel import select
 
 from app import __version__
 from app.auth import create_access_token, verify_password
+from app.changes.router import router as changes_router
 from app.deps import CurrentUser, SessionDep, role_value
+from app.inventory.router import router as inventory_router
 from app.models import User
+from app.reports.router import router as reports_router
 from app.tickets.router import router as tickets_router
 
 app = FastAPI(
@@ -36,6 +39,9 @@ app.add_middleware(
 )
 
 app.include_router(tickets_router)
+app.include_router(inventory_router)
+app.include_router(changes_router)
+app.include_router(reports_router)
 
 
 class HealthResponse(BaseModel):

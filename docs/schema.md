@@ -154,10 +154,11 @@ Application-managed audit log — not claimed tamper-proof or immutable.
 ## Migration notes
 
 1. **Initial migration** (`alembic/versions/001_initial_schema.py`) creates all tables, CHECKs, FKs, and indexes in one revision.
-2. Apply with `alembic upgrade head` against PostgreSQL (Compose `db` service or `DATABASE_URL`).
-3. Seed is **idempotent by design for empty DB**: `python -m app.seed` truncates nothing; re-run on a populated DB will fail unique constraints — use a fresh volume or drop/recreate for reseed.
-4. Future migrations (Milestone 3+) must preserve existing rows; never rewrite seed as a migration.
-5. Enum-like columns are stored as `VARCHAR` + `CHECK` so Alembic diffs stay portable; do not claim native PG ENUM types unless a later migration introduces them deliberately.
+2. **Milestone 3** (`alembic/versions/002_m3_operations.py`, revision `002_m3_ops`): adds nullable `assets.notes`, `change_requests.applied_at`, `change_requests.verified_at`, plus status indexes. **Preserves all existing rows** (additive only).
+3. Apply with `alembic upgrade head` against PostgreSQL (Compose `db` service or `DATABASE_URL`).
+4. Seed is **idempotent by design for empty DB**: `python -m app.seed` truncates nothing on skip; use `--force` to wipe and reseed.
+5. Future migrations must preserve existing rows; never rewrite seed as a migration.
+6. Enum-like columns are stored as `VARCHAR` + `CHECK` so Alembic diffs stay portable.
 
 ## Seed design targets
 

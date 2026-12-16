@@ -1,0 +1,3 @@
+asset_tag,category,location,status,application_id,notes
+CO-FIXTURE-001,workstation,Fixture Lab,awaiting_review,1,synthetic fixture
+CO-FIXTURE-002,scanner,Fixture Lab,active,1,

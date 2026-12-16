@@ -89,6 +89,7 @@ class AssetRead(BaseModel):
     location: str
     status: str
     application_id: Optional[int] = None
+    notes: Optional[str] = None
 
 
 class UserRead(BaseModel):

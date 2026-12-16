@@ -66,3 +66,15 @@ def require_staff(user: CurrentUser) -> User:
 
 
 StaffUser = Annotated[User, Depends(require_staff)]
+
+
+def require_admin(user: CurrentUser) -> User:
+    if user_role(user) != UserRole.administrator:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator role required",
+        )
+    return user
+
+
+AdminUser = Annotated[User, Depends(require_admin)]
