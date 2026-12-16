@@ -12,7 +12,10 @@ _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 def escape_cell(value: Any) -> str:
     text = "" if value is None else str(value)
-    if text.startswith(_FORMULA_PREFIXES):
+    # Also treat leading whitespace before a formula prefix as unsafe
+    # (Sheets/Excel may trim and still evaluate).
+    probe = text.lstrip(" \t\r\n")
+    if text.startswith(_FORMULA_PREFIXES) or probe.startswith(_FORMULA_PREFIXES):
         return "'" + text
     return text
 

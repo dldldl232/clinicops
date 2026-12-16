@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from io import BytesIO
 
 from fastapi.testclient import TestClient
@@ -70,10 +71,13 @@ def test_import_rejects_invalid_category_and_keeps_db(
 
 
 def test_import_success_all_or_nothing(client: TestClient, it_staff: dict) -> None:
+    suffix = uuid.uuid4().hex[:8].upper()
+    tag1 = f"CO-NEW-{suffix}-A"
+    tag2 = f"CO-NEW-{suffix}-B"
     csv_text = (
         "asset_tag,category,location,status,application_id,notes\n"
-        "CO-NEW-9101,workstation,Import Bay,awaiting_review,1,fresh import\n"
-        "CO-NEW-9102,scanner,Import Bay,active,1,\n"
+        f"{tag1},workstation,Import Bay,awaiting_review,1,fresh import\n"
+        f"{tag2},scanner,Import Bay,active,1,\n"
     )
     resp = _upload(client, it_staff["headers"], csv_text)
     assert resp.status_code == 200, resp.text
@@ -81,7 +85,7 @@ def test_import_success_all_or_nothing(client: TestClient, it_staff: dict) -> No
     assert body["ok"] is True
     assert body["imported_count"] == 2
     with Session(engine) as session:
-        a1 = session.exec(select(Asset).where(Asset.asset_tag == "CO-NEW-9101")).one()
+        a1 = session.exec(select(Asset).where(Asset.asset_tag == tag1)).one()
         assert str(a1.status.value if hasattr(a1.status, "value") else a1.status) == "awaiting_review"
         assert a1.notes == "fresh import"
 

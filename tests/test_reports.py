@@ -19,6 +19,7 @@ def test_escape_formula_prefixes() -> None:
     assert escape_cell("+cmd") == "'+cmd"
     assert escape_cell("-1") == "'-1"
     assert escape_cell("@sum") == "'@sum"
+    assert escape_cell(" =1+1") == "' =1+1"
     assert escape_cell("normal") == "normal"
     csv_text = rows_to_csv(["subject"], [["=HYPERLINK(x)"]])
     assert "'=HYPERLINK(x)" in csv_text

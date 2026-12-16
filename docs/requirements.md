@@ -128,6 +128,10 @@ Enforcement is in the API (Milestone 2+), not only the UI. Changing a URL or tic
 - [x] Alembic migration `002_m3_ops` preserves existing rows
 - [x] pytest for import, unauthorized changes, report fixtures
 
-## 12. Deferred to later milestones
+## 12. Milestone 4 acceptance
 
-- Backup/restore, support runbook, demo polish, documented bug+regression (M4)
+- [x] Real bug writeup + failing then passing regression (ISSUE-001)
+- [x] Backup/restore executed and logged in `docs/verification.md`
+- [x] Support runbook, handover, verification, AI notes, release notes
+- [x] Demo evidence captured under project `media/clinicops-demo/`
+- [x] Local Compose documented as supported path (no Azure deploy)

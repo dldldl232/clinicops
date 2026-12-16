@@ -237,9 +237,16 @@ def verify_change(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Only applied changes can be verified (current={_status_value(cr)})",
         )
+    rollback_note = body.rollback_note.strip()
+    if not rollback_note:
+        # ISSUE-001: min_length alone allows whitespace that strip() would empty.
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="rollback_note is required and cannot be blank",
+        )
     now = _utcnow()
     cr.status = ChangeRequestStatus.verified
-    cr.rollback_note = body.rollback_note.strip()
+    cr.rollback_note = rollback_note
     cr.verified_at = now
     cr.updated_at = now
     record_audit(
