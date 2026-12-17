@@ -51,8 +51,11 @@ export function NewTicketPage() {
 
   return (
     <div className="stack">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h2>Submit a ticket</h2>
+      <div className="section-head">
+        <div>
+          <h2>Submit a ticket</h2>
+          <p className="muted">Link an application or lab device when you know it.</p>
+        </div>
         <Link className="btn secondary" to="/">
           Back
         </Link>

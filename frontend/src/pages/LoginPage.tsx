@@ -30,36 +30,51 @@ export function LoginPage() {
 
   return (
     <div className="login-wrap">
-      <form className="panel login-card stack" onSubmit={onSubmit}>
-        <div>
-          <h1>ClinicOps</h1>
-          <p className="muted">
-            Fictional university dental school IT support portal. Synthetic data only — not a
-            clinical system.
-          </p>
-        </div>
-        <label>
-          Username
-          <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-          />
-        </label>
-        {error ? <div className="error">{error}</div> : null}
-        <button className="btn" type="submit" disabled={submitting}>
-          {submitting ? "Signing in…" : "Sign in"}
-        </button>
-        <p className="muted">
-          Try <code>req.alex</code>, <code>it.jordan</code>, or <code>admin.sam</code> with the
-          synthetic seed password.
-        </p>
-      </form>
+      <div className="login-stage">
+        <section className="login-hero" aria-label="ClinicOps brand">
+          <div className="login-hero-inner">
+            <p className="login-kicker">Campus IT support</p>
+            <h1>ClinicOps</h1>
+            <p className="lede">
+              Track lab devices, applications, and support tickets for a fictional university dental
+              school — synthetic data only.
+            </p>
+          </div>
+        </section>
+
+        <section className="login-form-plane">
+          <form onSubmit={onSubmit}>
+            <div>
+              <h2>Sign in</h2>
+              <p className="muted">Use a synthetic seed account to continue.</p>
+            </div>
+            <label>
+              Username
+              <input
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </label>
+            {error ? <div className="error">{error}</div> : null}
+            <button className="btn" type="submit" disabled={submitting}>
+              {submitting ? "Signing in…" : "Sign in"}
+            </button>
+            <p className="muted">
+              Try <code>req.alex</code>, <code>it.jordan</code>, or <code>admin.sam</code>.
+            </p>
+          </form>
+        </section>
+      </div>
     </div>
   );
 }

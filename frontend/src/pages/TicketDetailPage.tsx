@@ -149,7 +149,7 @@ export function TicketDetailPage() {
 
   return (
     <div className="stack">
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="section-head">
         <div>
           <h2>Ticket #{id}</h2>
           <p className="muted">

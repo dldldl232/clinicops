@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 
 import { useAuth } from "./auth";
 import { LoginPage } from "./pages/LoginPage";
@@ -9,7 +9,13 @@ import { TicketListPage } from "./pages/TicketListPage";
 
 function Protected({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="app-shell muted">Loading session…</div>;
+  if (loading) {
+    return (
+      <div className="app-shell muted anim-rise">
+        Restoring ClinicOps session…
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
@@ -20,8 +26,10 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <strong>ClinicOps</strong>
-          <span>
+          <Link to="/" className="brand-mark" style={{ textDecoration: "none" }}>
+            ClinicOps
+          </Link>
+          <span className="meta">
             {user?.display_name} · {user?.role}
             {isStaff ? " · staff console" : " · requester view"}
           </span>
@@ -30,7 +38,7 @@ function Shell({ children }: { children: ReactNode }) {
           Sign out
         </button>
       </header>
-      {children}
+      <div className="anim-rise-delay">{children}</div>
     </div>
   );
 }

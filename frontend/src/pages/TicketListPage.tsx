@@ -39,10 +39,10 @@ export function TicketListPage() {
 
   return (
     <div className="stack">
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="section-head">
         <div>
           <h2>{isStaff ? "All tickets" : "My tickets"}</h2>
-          <p className="muted">{total} ticket{total === 1 ? "" : "s"}</p>
+          <p className="muted">{total} open conversation{total === 1 ? "" : "s"} in view</p>
         </div>
         <Link className="btn" to="/tickets/new">
           New ticket
@@ -50,7 +50,7 @@ export function TicketListPage() {
       </div>
       <div className="panel">
         {error ? <div className="error">{error}</div> : null}
-        {loading ? <p className="muted">Loading…</p> : null}
+        {loading ? <p className="muted">Loading tickets…</p> : null}
         {!loading && tickets.length === 0 ? <p className="muted">No tickets yet.</p> : null}
         {tickets.length > 0 ? (
           <table className="table">
